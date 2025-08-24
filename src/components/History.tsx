@@ -11,9 +11,9 @@ export default function History() {
             </div>
             <p className="mx-8 my-4"><i>Hover for more information!</i></p>
             <div className="mx-6 my-4 flex flex-wrap gap-6">
-                {Object.keys(globalData!).sort((a, b) => b - a).map((time, index) => {
+                {Object.keys(globalData!).sort((a, b) => Number(b) - Number(a)).map((time, index) => {
                     const coffee = globalData![time]
-                    const timeSinceConsume = timeSinceConsumption(time)
+                    const timeSinceConsume = timeSinceConsumption(Number(time))
                     const originalAmount = getCaffeineAmount(coffee.name)
                     const remainingAmount = calculateCurrentCaffeineLevel({
                     [time]: coffee

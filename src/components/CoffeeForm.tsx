@@ -1,3 +1,4 @@
+
 import { coffeeOptions } from "@/utils";
 import { Button } from "./ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "./ui/select";
@@ -61,7 +62,11 @@ export default function CoffeeForm({ isAuthenticated }: CoffeeFormProps) {
             setMin(0);
             setCoffeeCost(0);
         } catch (e) {
-            console.log(e.message);
+            if (e instanceof Error) {
+                console.log(e.message);
+            } else {
+                console.log(String(e));
+            }
         }
     }
 
@@ -98,7 +103,7 @@ export default function CoffeeForm({ isAuthenticated }: CoffeeFormProps) {
 
             {showCoffeeTypes && (
                 <Select value={selectedCoffee || undefined} onValueChange={setSelectedCoffee}>
-                    <SelectTrigger className="mx-8 w-[200px] h-10" size>
+                    <SelectTrigger className="mx-8 w-[200px] h-10" size="default">
                         <SelectValue placeholder="Select a Coffee"></SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -122,7 +127,7 @@ export default function CoffeeForm({ isAuthenticated }: CoffeeFormProps) {
                     <Select value={String(hour)} onValueChange={(val) => {
                         setHour(parseInt(val))
                     }}>
-                        <SelectTrigger className=" w-120 h-10" size>
+                        <SelectTrigger className=" w-120 h-10" size="default">
                             <SelectValue placeholder="Select Hours"></SelectValue>
                         </SelectTrigger>
                         <SelectContent>
@@ -140,7 +145,7 @@ export default function CoffeeForm({ isAuthenticated }: CoffeeFormProps) {
                     <Select value={String(min)} onValueChange={(val) => {
                         setMin(parseInt(val))
                     }}>
-                        <SelectTrigger className=" w-120 h-10" size>
+                        <SelectTrigger className=" w-120 h-10" size="default">
                             <SelectValue placeholder="Select Mins"></SelectValue>
                         </SelectTrigger>
                         <SelectContent>

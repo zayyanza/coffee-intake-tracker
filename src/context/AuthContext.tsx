@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react"
 import { auth, db } from "../../firebase"
-import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type User, type UserCredential } from "firebase/auth";
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut, type User, type UserCredential } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 
 interface AuthProviderProps {
@@ -46,9 +46,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return signInWithEmailAndPassword(auth, email, password)
     }
 
-    function resetPassword(email: string) {
-        return sendPasswordResetEmail(auth, email);
-    }
+    // function resetPassword(email: string) {
+    //     return sendPasswordResetEmail(auth, email);
+    // }
 
     function logout() {
         setGlobalUser(null);

@@ -8,13 +8,14 @@ interface AuthenticationProps {
     handleCloseModal: () => void;
 }
 
-export default function Authentication({handleCloseModal}: AuthenticationProps) {
+export default function Authentication({ handleCloseModal }: AuthenticationProps) {
     const { signup, login } = useAuth()
-    const [isRegistration, setIsRegistration] = useState(false)
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-    const [isAuthenticating, setIsAuthenticating] = useState(false)
-    const [error, setError] = useState(null);
+    const [isRegistration, setIsRegistration] = useState<boolean>(false)
+    const [email, setEmail] = useState<string>('')
+    const [password, setPassword] = useState<string>('')
+    const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [error, setError] = useState<any>(null);
 
     async function handleAuthenticate() {
         if (!email || !email.includes('@') || !password || password.length < 6 || isAuthenticating) {
@@ -26,14 +27,19 @@ export default function Authentication({handleCloseModal}: AuthenticationProps) 
             setError(null);
 
             if (isRegistration) {
-               await signup(email, password)
+                await signup(email, password)
             } else {
-                await login(email,password)
+                await login(email, password)
             }
             handleCloseModal();
         } catch (e) {
-            console.log(e.message);
-            setError(e.message);
+            if (e instanceof Error) {
+                console.log(e.message);
+                setError(e.message);
+            } else {
+                console.log(String(e));
+                setError("An unknown error occurred");
+            }
         } finally {
             setIsAuthenticating(false)
         }
@@ -51,7 +57,7 @@ export default function Authentication({handleCloseModal}: AuthenticationProps) 
                     <form>
                         <div className="flex flex-col gap-6">
                             <div className="grid gap-2">
-                                
+
                                 <label htmlFor="email">Email</label>
                                 <Input
                                     id="email"

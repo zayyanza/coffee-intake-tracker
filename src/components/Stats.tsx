@@ -26,9 +26,9 @@ function StatCard({title, children, lg}: StatCardProps) {
 
 export default function Stats() {
     const {globalData} = useAuth();
-    const stats = calculateCoffeeStats(globalData)
+    const stats = calculateCoffeeStats(globalData!)
 
-    const caffeineLevel = calculateCurrentCaffeineLevel(globalData)
+    const caffeineLevel = calculateCurrentCaffeineLevel(globalData!)
     const warningLevel = parseInt(caffeineLevel) < statusLevels['low'].maxLevel ?
     'low':
     parseInt(caffeineLevel) < statusLevels['moderate'].maxLevel ?
@@ -77,7 +77,7 @@ export default function Stats() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                    {getTopThreeCoffees(globalData).map((coffee, index) => (
+                    {getTopThreeCoffees(globalData!).map((coffee, index) => (
                         <TableRow key={index}>
                             <TableCell>{coffee.coffeeName}</TableCell>
                             <TableCell>{coffee.count}</TableCell>

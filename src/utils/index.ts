@@ -1,4 +1,11 @@
-export const statusLevels = {
+export interface StatusLevel {
+    color: string;
+    background: string;
+    description: string;
+    maxLevel: number;
+}
+
+export const statusLevels: Record<"low" | "moderate" | "high", StatusLevel> = {
     low: {
         color: "#047857",
         background: "#d1fae5",
@@ -17,9 +24,14 @@ export const statusLevels = {
         description: 'Elevated caffeine levels can cause jitteriness, rapid heartbeat, and trouble concentrating, signaling an excessive intake.',
         maxLevel: 9999
     },
+};
+
+export interface CoffeeEntry {
+    name: string;
+    cost: number;
 }
 
-export const coffeeConsumptionHistory = {
+export const coffeeConsumptionHistory: Record<string, CoffeeEntry> = {
     "1727579064032": { "name": "Americano", "cost": 5.52 },
     "1727629263026": { "name": "Rockstar Energy (16oz)", "cost": 6.78 },
     "1727571485301": { "name": "Macchiato", "cost": 6.93 },
@@ -65,7 +77,12 @@ export const coffeeConsumptionHistory = {
     "1727635847332": { "name": "Black Coffee (8oz)", "cost": 6.11 }
 }
 
-export const coffeeOptions = [
+export interface CoffeeOption {
+    name: string;
+    caffeine: number;
+}
+
+export const coffeeOptions: CoffeeOption[] = [
     { "name": "Espresso", "caffeine": 63 },
     { "name": "Double Espresso", "caffeine": 126 },
     { "name": "Americano", "caffeine": 96 },
@@ -104,137 +121,128 @@ export const coffeeOptions = [
     { "name": "Zipfizz (1 tube)", "caffeine": 100 }
 ]
 
-const halfLifeHours = 5
+const halfLifeHours = 5;
 
+export function calculateCurrentCaffeineLevel(historyData: Record<string, CoffeeEntry>): string {
+    const currentTime = Date.now();
+    const halfLife = halfLifeHours * 60 * 60 * 1000; // 5 hours in milliseconds
+    const maxAge = 48 * 60 * 60 * 1000; // 48 hours in milliseconds
 
-export function calculateCurrentCaffeineLevel(historyData) {
-    const currentTime = Date.now()
-    const halfLife = halfLifeHours * 60 * 60 * 1000 // 5 hours in milliseconds
-    const maxAge = 48 * 60 * 60 * 1000 // 48 hours in milliseconds
-
-    let totalCaffeine = 0
+    let totalCaffeine = 0;
 
     for (const [timestamp, entry] of Object.entries(historyData)) {
-        const timeElapsed = currentTime - parseInt(timestamp)
+        const timeElapsed = currentTime - parseInt(timestamp);
 
-        // Ignore entries older than 48 hours
         if (timeElapsed <= maxAge) {
-            const caffeineInitial = getCaffeineAmount(entry.name)
-            // Calculate the remaining caffeine using the half-life formula
-            const remainingCaffeine = caffeineInitial * Math.pow(0.5, timeElapsed / halfLife)
-            totalCaffeine += remainingCaffeine
+            const caffeineInitial = getCaffeineAmount(entry.name);
+            const remainingCaffeine = caffeineInitial * Math.pow(0.5, timeElapsed / halfLife);
+            totalCaffeine += remainingCaffeine;
         }
     }
 
-    return totalCaffeine.toFixed(2)
+    return totalCaffeine.toFixed(2);
 }
 
-// Helper function to get caffeine amount based on the coffee name
-export function getCaffeineAmount(coffeeName) {
-    const coffee = coffeeOptions.find(c => c.name === coffeeName)
-    return coffee ? coffee.caffeine : 0
+export function getCaffeineAmount(coffeeName: string): number {
+    const coffee = coffeeOptions.find(c => c.name === coffeeName);
+    return coffee ? coffee.caffeine : 0;
 }
 
-export function getTopThreeCoffees(historyData) {
-    const coffeeCount = {}
+export interface TopCoffee {
+    coffeeName: string;
+    count: number;
+    percentage: string;
+}
 
-    // Count occurrences of each coffee type
+export function getTopThreeCoffees(historyData: Record<string, CoffeeEntry>): TopCoffee[] {
+    const coffeeCount: Record<string, number> = {};
+
     for (const entry of Object.values(historyData)) {
-        const coffeeName = entry.name
-        if (coffeeCount[coffeeName]) {
-            coffeeCount[coffeeName]++
-        } else {
-            coffeeCount[coffeeName] = 1
-        }
+        const coffeeName = entry.name;
+        coffeeCount[coffeeName] = (coffeeCount[coffeeName] || 0) + 1;
     }
 
-    // Convert coffeeCount object to an array of [coffeeName, count] and sort by count
-    const sortedCoffees = Object.entries(coffeeCount).sort((a, b) => b[1] - a[1])
+    const sortedCoffees = Object.entries(coffeeCount).sort((a, b) => b[1] - a[1]);
+    const totalCoffees = Object.values(coffeeCount).reduce((sum, count) => sum + count, 0);
 
-    // Calculate total coffees consumed
-    const totalCoffees = Object.values(coffeeCount).reduce((sum, count) => sum + count, 0)
-
-    // Get the top 3 most popular coffees
-    const topThree = sortedCoffees.slice(0, 3).map(([coffeeName, count]) => {
-        const percentage = ((count / totalCoffees) * 100).toFixed(2)
+    return sortedCoffees.slice(0, 3).map(([coffeeName, count]) => {
+        const percentage = ((count / totalCoffees) * 100).toFixed(2);
         return {
-            coffeeName: coffeeName,
-            count: count,
+            coffeeName,
+            count,
             percentage: percentage + '%'
-        }
-    })
-
-    return topThree
+        };
+    });
 }
 
-export function timeSinceConsumption(utcMilliseconds) {
-    const now = Date.now()
-    const diffInMilliseconds = now - utcMilliseconds
+export function timeSinceConsumption(utcMilliseconds: number): string {
+    const now = Date.now();
+    const diffInMilliseconds = now - utcMilliseconds;
 
-    // Convert to seconds, minutes, hours, days, and months
-    const seconds = Math.floor(diffInMilliseconds / 1000)
-    const minutes = Math.floor(seconds / 60)
-    const hours = Math.floor(minutes / 60)
-    const days = Math.floor(hours / 24)
-    const months = Math.floor(days / 30)
+    const seconds = Math.floor(diffInMilliseconds / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    const months = Math.floor(days / 30);
 
-    // Get the remainder for each unit
-    const remainingDays = days % 30
-    const remainingHours = hours % 24
-    const remainingMinutes = minutes % 60
-    const remainingSeconds = seconds % 60
+    const remainingDays = days % 30;
+    const remainingHours = hours % 24;
+    const remainingMinutes = minutes % 60;
+    const remainingSeconds = seconds % 60;
 
-    // Construct the string
-    let result = ''
-    if (months > 0) result += `${months}M `
-    if (remainingDays > 0) result += `${remainingDays}D `
-    if (remainingHours > 0) result += `${remainingHours}H `
-    if (remainingMinutes > 0) result += `${remainingMinutes}M `
-    if (remainingSeconds > 0 || result === '') result += `${remainingSeconds}S` // Show seconds even if they're 0 if nothing else exists
+    let result = '';
+    if (months > 0) result += `${months}M `;
+    if (remainingDays > 0) result += `${remainingDays}D `;
+    if (remainingHours > 0) result += `${remainingHours}H `;
+    if (remainingMinutes > 0) result += `${remainingMinutes}M `;
+    if (remainingSeconds > 0 || result === '') result += `${remainingSeconds}S`;
 
-    return result.trim() // Remove any trailing space
+    return result.trim();
 }
 
-// This function was added during recording
-export function calculateCoffeeStats(coffeeConsumptionHistory) {
-    const dailyStats = {}
-    let totalCoffees = 0
-    let totalCost = 0
-    let totalCaffeine = 0
-    let totalDaysWithCoffee = 0
+export interface CoffeeStats {
+    daily_caffeine: string;
+    daily_cost: string;
+    average_coffees: string;
+    total_cost: string;
+}
+
+export function calculateCoffeeStats(coffeeConsumptionHistory: Record<string, CoffeeEntry>): CoffeeStats {
+    const dailyStats: Record<string, { caffeine: number; cost: number; count: number }> = {};
+    let totalCoffees = 0;
+    let totalCost = 0;
+    let totalCaffeine = 0;
+    let totalDaysWithCoffee = 0;
 
     for (const [timestamp, coffee] of Object.entries(coffeeConsumptionHistory)) {
-        const date = new Date(parseInt(timestamp)).toISOString().split('T')[0] // Extract date in YYYY-MM-DD format
-        const caffeine = getCaffeineAmount(coffee.name)
-        const cost = parseFloat(coffee.cost)
+        const date = new Date(parseInt(timestamp)).toISOString().split('T')[0];
+        const caffeine = getCaffeineAmount(coffee.name);
+        const cost = parseFloat(coffee.cost.toString());
 
-        // Initialize or update the daily stats
         if (!dailyStats[date]) {
-            dailyStats[date] = { caffeine: 0, cost: 0, count: 0 }
+            dailyStats[date] = { caffeine: 0, cost: 0, count: 0 };
         }
 
-        dailyStats[date].caffeine += caffeine
-        dailyStats[date].cost += cost
-        dailyStats[date].count += 1
+        dailyStats[date].caffeine += caffeine;
+        dailyStats[date].cost += cost;
+        dailyStats[date].count += 1;
 
-        // Update totals
-        totalCoffees += 1
-        totalCost += cost
+        totalCoffees += 1;
+        totalCost += cost;
     }
 
     const days = Object.keys(dailyStats).length;
-    const dailyCaffeine = {};
-    for (const [date, stats] of Object.entries(dailyStats)) {
+
+    for (const stats of Object.values(dailyStats)) {
         if (stats.caffeine > 0) {
-            totalCaffeine += stats.caffeine
-            totalDaysWithCoffee += 1; // Count days when caffeine was consumed
+            totalCaffeine += stats.caffeine;
+            totalDaysWithCoffee += 1;
         }
     }
 
-    // Calculate average daily caffeine and average daily cost
-    const averageDailyCaffeine = totalDaysWithCoffee > 0 ? (totalCaffeine / totalDaysWithCoffee).toFixed(2) : 0
-    const averageDailyCost = totalDaysWithCoffee > 0 ? (totalCost / totalDaysWithCoffee).toFixed(2) : 0
-   
+    const averageDailyCaffeine = totalDaysWithCoffee > 0 ? (totalCaffeine / totalDaysWithCoffee).toFixed(2) : "0";
+    const averageDailyCost = totalDaysWithCoffee > 0 ? (totalCost / totalDaysWithCoffee).toFixed(2) : "0";
+
     return {
         daily_caffeine: averageDailyCaffeine,
         daily_cost: averageDailyCost,
